@@ -1,0 +1,22 @@
+name: Downloader
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        run: |
+          # 从 Docker Hub 官方源拉取稳定镜像
+          docker pull gitlab/gitlab-runner-helper:x86_64-v18.10.0
+          # 重新打上你内网GitLab需要的完整标签（已修正原代码截断问题）
+          docker tag gitlab/gitlab-runner-helper:x86_64-v18.10.0 registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v18.10.0
+          # 导出为tar包，方便下载
+          docker save -o helper.tar registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v18.10.0
+
+      - name: make-download-link
+        uses: actions/upload-artifact@v4
+        with:
+          name: helper-tar-archive
+          path: helper.tar
